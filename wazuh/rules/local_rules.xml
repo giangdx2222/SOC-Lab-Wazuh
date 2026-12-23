@@ -1,0 +1,141 @@
+<group name="local,custom,">
+  <!-- ===== GIAM NHIEU ===== -->
+  <rule id="100020" level="0">
+    <regex type="pcre2">nginx: \d+\.\d+\.\d+\.\d+ - - \[</regex>
+    <description>Bo qua log truy cap web pfSense</description>
+  </rule>
+
+  <!-- ===== SURICATA ===== -->
+  <rule id="100010" level="3">
+    <decoded_as>suricata-pfsense</decoded_as>
+    <description>Suricata: $(signature)</description>
+    <group>ids,suricata,</group>
+  </rule>
+  <rule id="100016" level="0">
+    <if_sid>100010</if_sid>
+    <field name="signature" type="pcre2">APT User-Agent</field>
+    <description>Bo qua canh bao apt update binh thuong</description>
+  </rule>
+  <rule id="100008" level="12">
+    <if_sid>100010</if_sid>
+    <dstip>10.10.0.10</dstip>
+    <field name="priority">^[12]$</field>
+    <description>Canh bao muc cao nham vao SIEM 10.10.0.10 tu $(srcip)</description>
+    <mitre><id>T1595</id><id>T1190</id></mitre>
+    <group>siem_target,</group>
+  </rule>
+  <rule id="100009" level="5">
+    <if_sid>100010</if_sid>
+    <field name="signature" type="pcre2">(?i)scan|nmap</field>
+    <description>Phat hien quet/do tham: $(srcip) -> $(dstip) ($(signature))</description>
+    <mitre><id>T1595</id><id>T1046</id></mitre>
+    <group>recon,</group>
+  </rule>
+  <rule id="100011" level="10">
+    <if_sid>100010</if_sid>
+    <field name="priority">^1$</field>
+    <description>Suricata uu tien 1: $(signature), nguon $(srcip)</description>
+  </rule>
+  <rule id="100012" level="7">
+    <if_sid>100010</if_sid>
+    <field name="priority">^2$</field>
+    <description>Suricata uu tien 2: $(signature), nguon $(srcip)</description>
+  </rule>
+  <rule id="100015" level="10" frequency="15" timeframe="60" ignore="300">
+    <if_matched_sid>100010</if_matched_sid>
+    <same_srcip />
+    <description>Mot nguon sinh nhieu canh bao Suricata lien tiep: $(srcip)</description>
+    <mitre><id>T1595</id></mitre>
+  </rule>
+
+  <!-- ===== VPN ===== -->
+  <rule id="100001" level="8">
+    <match>VERIFY ERROR|TLS Error|certificate revoked</match>
+    <description>OpenVPN: xac thuc that bai/chung chi bi thu hoi: $(srcuser) tu $(srcip)</description>
+    <mitre><id>T1133</id><id>T1078</id></mitre>
+    <group>vpn,authentication_failed,</group>
+  </rule>
+  <rule id="100007" level="3">
+    <match>Peer Connection Initiated</match>
+    <description>OpenVPN: $(srcuser) ket noi VPN tu $(srcip)</description>
+    <group>vpn,</group>
+  </rule>
+  <rule id="100005" level="10">
+    <if_sid>100007</if_sid>
+    <match>admin01</match>
+    <time>10 pm - 6 am</time>
+    <description>Admin ket noi VPN ngoai gio lam viec</description>
+    <mitre><id>T1133</id></mitre>
+    <group>vpn,</group>
+  </rule>
+
+  <!-- ===== FIREWALL: vuot quyen tu VPN (dung decoder pf-nohost) ===== -->
+  <rule id="100018" level="5">
+    <decoded_as>pf-nohost</decoded_as>
+    <action>block</action>
+    <field name="direction">^in$</field>
+    <field name="tcpflags" type="pcre2">^S$</field>
+    <srcip>10.8.0.0/24</srcip>
+    <description>Nguoi dung VPN truy cap vuot quyen: $(srcip) -> $(dstip):$(dstport)</description>
+    <mitre><id>T1046</id><id>T1021</id></mitre>
+    <group>zerotrust,</group>
+  </rule>
+  <rule id="100019" level="9" frequency="8" timeframe="60" ignore="300">
+    <if_matched_sid>100018</if_matched_sid>
+    <same_srcip />
+    <description>Nguoi dung VPN lien tuc truy cap vuot quyen (nghi do tham): $(srcip)</description>
+    <mitre><id>T1046</id><id>T1021</id></mitre>
+    <group>zerotrust,</group>
+  </rule>
+
+  <!-- ===== MAY CHU ===== -->
+  <rule id="100002" level="10">
+    <if_sid>5715</if_sid>
+    <time>10 pm - 6 am</time>
+    <description>SSH dang nhap thanh cong ngoai gio lam viec</description>
+    <mitre><id>T1078</id><id>T1021.004</id></mitre>
+  </rule>
+  <rule id="100003" level="9">
+    <if_sid>5902</if_sid>
+    <description>Phat hien tao user moi tren may dau cuoi</description>
+    <mitre><id>T1136</id></mitre>
+  </rule>
+  <rule id="100006" level="5">
+    <match>Access denied for user</match>
+    <description>MariaDB: dang nhap that bai</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+  <rule id="100004" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100006</if_matched_sid>
+    <description>MariaDB: nhieu lan dang nhap that bai (brute-force DB)</description>
+    <mitre><id>T1110.001</id></mitre>
+  </rule>
+
+  <!-- ===== BACKUP ===== -->
+  <rule id="100051" level="3">
+    <program_name>backup_logs</program_name>
+    <match>hoan tat</match>
+    <description>Backup log hoan tat</description>
+  </rule>
+  <rule id="100050" level="10">
+    <match>Backup FAILED</match>
+    <description>Backup log THAT BAI</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+  <!-- ===== WEB (FIM) ===== -->
+  <rule id="100030" level="12">
+    <if_sid>550,554</if_sid>
+    <field name="file">^/var/www/</field>
+    <description>Trang web bi thay doi trai phep (nghi deface): $(file)</description>
+    <mitre><id>T1491</id></mitre>
+    <group>web_defacement,</group>
+  </rule>
+
+  <rule id="100021" level="0">
+    <if_sid>100010</if_sid>
+    <match>SURICATA STREAM</match>
+    <description>Bo qua canh bao bat thuong luong TCP cua Suricata (nhieu)</description>
+  </rule>
+
+</group>

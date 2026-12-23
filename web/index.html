@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cổng thông tin nội bộ – NovaLab</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1f2933;--muted:#616e7c;--line:#e4e7eb;--pri:#1d4e89;--pri2:#e8eef7;--ok:#2f7d4f;--warn:#b7791f;--bad:#b83232}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  .banner{background:#7a1f1f;color:#fff;text-align:center;font-size:13px;padding:6px 12px;letter-spacing:.2px}
+  header{background:var(--pri);color:#fff}
+  .top{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:8px;background:#fff;color:var(--pri);display:grid;place-items:center;font-weight:700}
+  .brand b{font-size:17px;display:block}
+  .brand small{opacity:.8;font-size:12px}
+  .user{font-size:13px;text-align:right;opacity:.95}
+  nav{background:#173f6f}
+  nav ul{max-width:1180px;margin:0 auto;padding:0 20px;list-style:none;display:flex;gap:4px;flex-wrap:wrap}
+  nav a{display:block;color:#dbe6f3;text-decoration:none;padding:10px 14px;font-size:14px}
+  nav a:hover,nav a.on{background:#0f2f55;color:#fff}
+  main{max-width:1180px;margin:22px auto;padding:0 20px;display:grid;grid-template-columns:2fr 1fr;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card h2{margin:0 0 12px;font-size:16px;color:var(--pri);display:flex;justify-content:space-between;align-items:center}
+  .card h2 span{font-size:12px;color:var(--muted);font-weight:400}
+  .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .n{font-size:24px;font-weight:700;color:var(--pri)}
+  .stat .l{font-size:13px;color:var(--muted)}
+  .news{list-style:none;margin:0;padding:0}
+  .news li{padding:10px 0;border-bottom:1px solid var(--line)}
+  .news li:last-child{border:0}
+  .news .t{font-weight:600}
+  .news .m{font-size:12px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px;font-weight:600}
+  .tag.it{background:#e3ecfa;color:var(--pri)}
+  .tag.hr{background:#e6f4ea;color:var(--ok)}
+  .tag.sec{background:#fbeaea;color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+  .st{font-size:12px;font-weight:600}
+  .st.ok{color:var(--ok)} .st.wait{color:var(--warn)} .st.new{color:var(--pri)}
+  .docs a{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+  .docs a:hover{color:var(--pri)}
+  .docs a span{font-size:12px;color:var(--muted)}
+  form label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+  form input,form select,form textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  form button{margin-top:12px;background:var(--pri);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .dir td:last-child{font-family:Consolas,monospace;font-size:13px}
+  footer{max-width:1180px;margin:10px auto 30px;padding:0 20px;font-size:12px;color:var(--muted);text-align:center}
+  #msg{display:none;margin-top:10px;padding:8px 10px;border-radius:6px;background:#e6f4ea;color:var(--ok);font-size:13px}
+  @media(max-width:860px){main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="banner">HỆ THỐNG NỘI BỘ – Chỉ dành cho nhân viên, truy cập qua VPN công ty. Mọi truy cập đều được ghi nhật ký và giám sát bởi bộ phận SOC.</div>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">NL</div>
+      <div><b>Cổng thông tin nội bộ</b><small>NovaLab – Intranet nhân viên</small></div>
+    </div>
+    <div class="user">Phiên làm việc nội bộ<br><span id="clock"></span></div>
+  </div>
+  <nav><ul>
+    <li><a class="on" href="#">Trang chủ</a></li>
+    <li><a href="#thong-bao">Thông báo</a></li>
+    <li><a href="#cong-viec">Công việc</a></li>
+    <li><a href="#tai-lieu">Tài liệu &amp; quy trình</a></li>
+    <li><a href="#danh-ba">Danh bạ</a></li>
+    <li><a href="#ho-tro">Hỗ trợ IT</a></li>
+  </ul></nav>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><div class="n">42</div><div class="l">Nhân viên đang làm việc</div></div>
+    <div class="stat"><div class="n">7</div><div class="l">Công việc đang xử lý</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">Cuộc họp hôm nay</div></div>
+    <div class="stat"><div class="n">2</div><div class="l">Yêu cầu IT chờ xử lý</div></div>
+  </section>
+
+  <section class="card" id="thong-bao">
+    <h2>Thông báo nội bộ <span>Cập nhật gần nhất</span></h2>
+    <ul class="news">
+      <li><span class="tag sec">An ninh</span><span class="t">Bắt buộc dùng VPN khi làm việc từ xa</span>
+        <div class="m">Bộ phận SOC · Mỗi nhân viên dùng chứng chỉ VPN riêng, không chia sẻ tệp cấu hình cho người khác. Báo ngay cho IT nếu mất thiết bị.</div></li>
+      <li><span class="tag it">IT</span><span class="t">Bảo trì hệ thống sao lưu định kỳ</span>
+        <div class="m">Phòng IT · Dữ liệu được sao lưu tự động 4 lần/ngày (00h, 06h, 12h, 18h).</div></li>
+      <li><span class="tag sec">An ninh</span><span class="t">Cảnh giác với email giả mạo</span>
+        <div class="m">Bộ phận SOC · Không mở tệp đính kèm lạ, không nhập mật khẩu qua đường link trong email.</div></li>
+      <li><span class="tag hr">Nhân sự</span><span class="t">Lịch nghỉ Tết Dương lịch 2027</span>
+        <div class="m">Phòng Nhân sự · Nghỉ từ 01/01/2027, đi làm lại ngày 02/01/2027.</div></li>
+    </ul>
+  </section>
+
+  <aside class="card">
+    <h2>Lịch họp hôm nay</h2>
+    <table>
+      <tr><th>Giờ</th><th>Nội dung</th><th>Phòng</th></tr>
+      <tr><td>09:00</td><td>Giao ban đầu tuần</td><td>P.301</td></tr>
+      <tr><td>14:00</td><td>Rà soát cảnh báo an ninh tuần</td><td>SOC</td></tr>
+      <tr><td>16:30</td><td>Họp dự án nội bộ</td><td>Online</td></tr>
+    </table>
+  </aside>
+
+  <section class="card" id="cong-viec">
+    <h2>Công việc của phòng ban <span>Tuần này</span></h2>
+    <table>
+      <tr><th>Mã</th><th>Công việc</th><th>Phụ trách</th><th>Trạng thái</th></tr>
+      <tr><td>CV-118</td><td>Tổng hợp báo cáo doanh số tháng 12</td><td>Phòng Kinh doanh</td><td class="st wait">Đang làm</td></tr>
+      <tr><td>CV-121</td><td>Cập nhật hồ sơ nhân sự mới</td><td>Phòng Nhân sự</td><td class="st ok">Hoàn thành</td></tr>
+      <tr><td>CV-124</td><td>Rà soát quyền truy cập VPN quý IV</td><td>Phòng IT</td><td class="st wait">Đang làm</td></tr>
+      <tr><td>CV-127</td><td>Kiểm tra khôi phục bản sao lưu</td><td>Phòng IT</td><td class="st new">Mới</td></tr>
+      <tr><td>CV-130</td><td>Đối soát chứng từ kế toán</td><td>Phòng Kế toán</td><td class="st new">Mới</td></tr>
+    </table>
+  </section>
+
+  <aside class="card docs" id="tai-lieu">
+    <h2>Tài liệu &amp; quy trình</h2>
+    <a href="#">Nội quy sử dụng hệ thống CNTT <span>PDF</span></a>
+    <a href="#">Quy trình xin cấp quyền truy cập <span>PDF</span></a>
+    <a href="#">Hướng dẫn kết nối VPN <span>PDF</span></a>
+    <a href="#">Quy trình báo cáo sự cố an ninh <span>PDF</span></a>
+    <a href="#">Mẫu đề nghị nghỉ phép <span>DOCX</span></a>
+  </aside>
+
+  <section class="card dir" id="danh-ba">
+    <h2>Danh bạ nội bộ</h2>
+    <table>
+      <tr><th>Phòng ban</th><th>Đầu mối</th><th>Máy lẻ</th></tr>
+      <tr><td>Ban Giám đốc</td><td>Văn phòng BGĐ</td><td>100</td></tr>
+      <tr><td>Phòng IT / Quản trị hệ thống</td><td>Quản trị viên</td><td>201</td></tr>
+      <tr><td>Bộ phận SOC (Giám sát an ninh)</td><td>Trực ca SOC</td><td>202</td></tr>
+      <tr><td>Phòng Nhân sự</td><td>Trưởng phòng NS</td><td>301</td></tr>
+      <tr><td>Phòng Kế toán</td><td>Kế toán trưởng</td><td>401</td></tr>
+      <tr><td>Phòng Kinh doanh</td><td>Trưởng phòng KD</td><td>501</td></tr>
+    </table>
+  </section>
+
+  <aside class="card" id="ho-tro">
+    <h2>Gửi yêu cầu hỗ trợ IT</h2>
+    <form onsubmit="event.preventDefault();document.getElementById('msg').style.display='block';this.reset();">
+      <label>Phòng ban</label>
+      <select><option>Kinh doanh</option><option>Nhân sự</option><option>Kế toán</option><option>Khác</option></select>
+      <label>Loại yêu cầu</label>
+      <select><option>Lỗi máy tính / phần mềm</option><option>Cấp quyền truy cập</option><option>Sự cố VPN</option><option>Nghi ngờ sự cố an ninh</option></select>
+      <label>Mô tả</label>
+      <textarea rows="3" placeholder="Mô tả ngắn vấn đề..."></textarea>
+      <button type="submit">Gửi yêu cầu</button>
+      <div id="msg">Đã ghi nhận yêu cầu. Phòng IT sẽ liên hệ lại.</div>
+      <div class="note">Trang minh họa trong môi trường lab, biểu mẫu không lưu dữ liệu.</div>
+    </form>
+  </aside>
+</main>
+
+<footer>© 2026 NovaLab – Hệ thống nội bộ. Không công khai ra Internet. Máy chủ ứng dụng 10.20.0.11 (vùng máy chủ nội bộ).</footer>
+
+<script>
+  function tick(){var d=new Date();document.getElementById('clock').textContent=d.toLocaleString('vi-VN');}
+  tick();setInterval(tick,1000);
+</script>
+</body>
+</html>

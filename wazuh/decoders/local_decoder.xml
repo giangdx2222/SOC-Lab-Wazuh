@@ -1,0 +1,37 @@
+<!-- Decoder tuy chinh cho SOC Lab
+     Log syslog tu pfSense khong co hostname nen can decoder rieng. -->
+
+<!-- Suricata tren pfSense -->
+<decoder name="suricata-pfsense">
+  <prematch type="pcre2">\[1:\d+:\d+\] .+ \{\w+\} [\d.]+</prematch>
+</decoder>
+<decoder name="suricata-pfsense-alert">
+  <parent>suricata-pfsense</parent>
+  <regex type="pcre2">\[\d+:(\d+):\d+\] (.+?) \[Classification: (.*?)\] \[Priority: (\d)\] \{(\w+)\} ([\d.]+):?(\d*) -> ([\d.]+):?(\d*)</regex>
+  <order>sid,signature,classification,priority,protocol,srcip,srcport,dstip,dstport</order>
+</decoder>
+
+<!-- pfSense filterlog (khong co hostname) -->
+<decoder name="pf-nohost">
+  <prematch type="pcre2">,\w+,(?:block|pass),(?:in|out),4,</prematch>
+</decoder>
+<decoder name="pf-nohost-fields">
+  <parent>pf-nohost</parent>
+  <regex type="pcre2">,(\w+),\w+,(block|pass),(in|out),4,(?:[^,]*,){7}(tcp|udp),\d+,([\d.]+),([\d.]+),(\d+),(\d+),\d+,?([A-Z]*)</regex>
+  <order>interface,action,direction,protocol,srcip,dstip,srcport,dstport,tcpflags</order>
+</decoder>
+
+<!-- OpenVPN tren pfSense (khong co hostname) -->
+<decoder name="ovpn-nohost">
+  <prematch type="pcre2">(?:udp4|tcp4-server):\d+\.\d+\.\d+\.\d+:\d+</prematch>
+</decoder>
+<decoder name="ovpn-nohost-login">
+  <parent>ovpn-nohost</parent>
+  <regex type="pcre2">:(\d+\.\d+\.\d+\.\d+):(\d+) \[([\w.-]+)\] Peer Connection Initiated</regex>
+  <order>srcip,srcport,srcuser</order>
+</decoder>
+<decoder name="ovpn-nohost-login">
+  <parent>ovpn-nohost</parent>
+  <regex type="pcre2">:(\d+\.\d+\.\d+\.\d+):(\d+) VERIFY ERROR: .*CN=([\w.-]+)</regex>
+  <order>srcip,srcport,srcuser</order>
+</decoder>

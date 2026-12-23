@@ -1,0 +1,19 @@
+# Khoa, chung chi, cau hinh VPN - KHONG BAO GIO DUA LEN
+*.ovpn
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.asc
+*.gpg
+*.crl
+config-*.xml
+# Bien moi truong / bi mat
+.env
+*secret*
+*token*
+# Rac he thong
+Thumbs.db
+.DS_Store
+~$*
