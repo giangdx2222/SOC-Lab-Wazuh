@@ -2,7 +2,8 @@
 
 Đồ án tốt nghiệp ngành An toàn thông tin: xây dựng **mô hình SOC thu nhỏ** kết hợp **SIEM Wazuh**, **IDS Suricata** và **truy cập từ xa theo mô hình Zero-Trust** trên pfSense/OpenVPN.
 
-![Sơ đồ mạng](docs/images/so-do-mang.png)
+<img width="1800" height="1220" alt="so-do-mang" src="https://github.com/user-attachments/assets/a2b62cf6-7b79-4423-8d5d-a08132ae75ca" />
+
 
 ## Kiến trúc
 
