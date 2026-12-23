@@ -90,4 +90,4 @@ Repository **không** chứa khóa, chứng chỉ, tệp `.ovpn`, khóa GPG, tok
 
 ## Tác giả
 
-<Tên của bạn> – Đồ án tốt nghiệp ngành An toàn thông tin, 2026.
+Lê Tiến Trường Giang – Đồ án tốt nghiệp ngành An toàn thông tin, 2026.
